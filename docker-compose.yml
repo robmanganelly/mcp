@@ -1,0 +1,24 @@
+services:
+  api-cities:
+    build:
+      context: ./api-cities
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/cities?limit=1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  mcp-api-cities:
+    build:
+      context: ./mcp-api-cities
+    ports:
+      - "10001:10001"
+    environment:
+      - CITIES_API_URL=http://api-cities:8080
+      - PORT=10001
+    depends_on:
+      api-cities:
+        condition: service_healthy
